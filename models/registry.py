@@ -722,7 +722,7 @@ ROFORMER_JARREDOU_6STEM = _register(RoformerSpec(
     model_id="roformer-jarredou-6stem",
     display_name="BS-Roformer 6-Stem (jarredou — bass/drums/other/vocals/guitar/piano)",
     version="1.0",
-    source="jarredou/BS-ROFO-SW-Fixed",
+    source="enerjazzer/BS-ROFO-SW-Fixed",
     device="auto",
     gpu_capable=True,
     device_fallback="cpu",
@@ -750,10 +750,10 @@ ROFORMER_JARREDOU_6STEM = _register(RoformerSpec(
     postprocessing="Write per-stem WAV files (bass, drums, other, vocals, guitar, piano).",
     architecture="bs_roformer",
     checkpoint_url=(
-        "https://huggingface.co/jarredou/BS-ROFO-SW-Fixed/resolve/main/BS-Rofo-SW-Fixed.ckpt"
+        "https://huggingface.co/enerjazzer/BS-ROFO-SW-Fixed/resolve/main/BS-Rofo-SW-Fixed.ckpt"
     ),
     config_url=(
-        "https://huggingface.co/jarredou/BS-ROFO-SW-Fixed/resolve/main/BS-Rofo-SW-Fixed.yaml"
+        "https://huggingface.co/enerjazzer/BS-ROFO-SW-Fixed/resolve/main/BS-Rofo-SW-Fixed.yaml"
     ),
     target_instrument=None,
     other_fix=False,

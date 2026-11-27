@@ -129,7 +129,11 @@ class RoformerModelLoader:
             # Some checkpoints wrap weights under 'state_dict' or 'model' keys
             if isinstance(state, dict):
                 state = state.get("state_dict", state.get("model", state))
-            model.load_state_dict(state, strict=False)
+            if model_id == "roformer-jarredou-6stem":
+                model.load_state_dict(state, strict=True)
+                log.info("Strict checkpoint loading succeeded: %s", model_id)
+            else:
+                model.load_state_dict(state, strict=False)
         except Exception as exc:
             raise ModelLoadError(model_id, f"Checkpoint load failed: {exc}") from exc
 
@@ -167,6 +171,43 @@ class RoformerModelLoader:
                     k: tuple(v) if isinstance(v, list) else v
                     for k, v in value.items()
                 }
+
+        # Use the validated vendored implementation for the six-stem model.
+        if getattr(spec, "source", None) == "enerjazzer/BS-ROFO-SW-Fixed":
+            import importlib
+            import importlib.util
+            import sys
+            from importlib.machinery import ModuleSpec
+
+            vendor_dir = (
+                pathlib.Path(__file__).resolve().parents[1]
+                / "vendor/python-audio-separator/audio_separator/"
+                  "separator/uvr_lib_v5/roformer"
+            )
+
+            if not (vendor_dir / "bs_roformer.py").is_file():
+                raise FileNotFoundError(
+                    f"Vendored BSRoformer not found: {vendor_dir}"
+                )
+
+            package_name = "_stemforge_vendor_roformer"
+
+            if package_name not in sys.modules:
+                package_spec = ModuleSpec(
+                    package_name,
+                    loader=None,
+                    is_package=True,
+                )
+                package_spec.submodule_search_locations = [str(vendor_dir)]
+                package = importlib.util.module_from_spec(package_spec)
+                sys.modules[package_name] = package
+
+            vendor_module = importlib.import_module(
+                f"{package_name}.bs_roformer"
+            )
+
+            log.info("Using vendored BSRoformer for %s", spec.source)
+            return vendor_module.BSRoformer(**model_kwargs)
 
         for bad_key in _INVALID_ROFORMER_KEYS:
             model_kwargs.pop(bad_key, None)

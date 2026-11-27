@@ -46,6 +46,7 @@ class JobManager:
     def __init__(self) -> None:
         self._jobs: dict[str, JobState] = {}
         self._lock = threading.Lock()
+        self._threads: set[threading.Thread] = set()
         self.max_jobs_per_user: int = 0  # 0 = unlimited; set by main.py
 
     def create_job(self, job_type: str, user: str = "local") -> str:
@@ -75,26 +76,69 @@ class JobManager:
         *args: Any,
         **kwargs: Any,
     ) -> None:
-        """Spawn a daemon thread that runs *target_fn* and updates job state."""
+        """Run a background job and track its thread for safe shutdown."""
 
         def _worker() -> None:
-            with self._lock:
-                job = self._jobs[job_id]
-                job.status = "running"
-            try:
-                result = target_fn(*args, **kwargs)
-                with self._lock:
-                    job.status = "done"
-                    job.progress = 1.0
-                    job.result = result
-            except Exception as exc:
-                log.exception("Job %s failed", job_id)
-                with self._lock:
-                    job.status = "error"
-                    job.error = str(exc)
+            current_thread = threading.current_thread()
 
-        t = threading.Thread(target=_worker, daemon=True, name=f"job-{job_id}")
-        t.start()
+            try:
+                with self._lock:
+                    job = self._jobs[job_id]
+                    job.status = "running"
+
+                try:
+                    result = target_fn(*args, **kwargs)
+                    with self._lock:
+                        job.status = "done"
+                        job.progress = 1.0
+                        job.result = result
+                except Exception as exc:
+                    log.exception("Job %s failed", job_id)
+                    with self._lock:
+                        job.status = "error"
+                        job.error = str(exc)
+            finally:
+                with self._lock:
+                    self._threads.discard(current_thread)
+
+        thread = threading.Thread(
+            target=_worker,
+            daemon=True,
+            name=f"job-{job_id}",
+        )
+
+        with self._lock:
+            self._threads.add(thread)
+
+        try:
+            thread.start()
+        except BaseException:
+            with self._lock:
+                self._threads.discard(thread)
+            raise
+
+    def wait_for_all(self, timeout_seconds: float = 300.0) -> bool:
+        """Wait for tracked jobs. False means timeout was reached."""
+
+        deadline = time.monotonic() + max(0.0, timeout_seconds)
+
+        while True:
+            with self._lock:
+                threads = tuple(self._threads)
+
+            if not threads:
+                return True
+
+            remaining = deadline - time.monotonic()
+
+            if remaining <= 0:
+                return not any(thread.is_alive() for thread in threads)
+
+            for thread in threads:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    break
+                thread.join(timeout=remaining)
 
     def update_progress(self, job_id: str, progress: float, stage: str = "") -> None:
         with self._lock:

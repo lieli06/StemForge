@@ -212,7 +212,36 @@ class RoformerPipeline:
         stem_paths: dict[str, pathlib.Path] = {}
         self._config.output_dir.mkdir(parents=True, exist_ok=True)
 
+        # Remove StemForge's internal 8-character upload ID
+        # from the user-facing output filename.
         base = path.stem
+        prefix, separator, original_name = base.partition("_")
+
+        if (
+            separator
+            and len(prefix) == 8
+            and all(char in "0123456789abcdefABCDEF" for char in prefix)
+        ):
+            base = original_name
+
+        # Avoid overwriting results from previous separation jobs.
+        selected_stems = [
+            name for name in stem_arrays
+            if name in self._config.stems
+        ]
+
+        candidate_base = base
+        counter = 2
+
+        while any(
+            (self._config.output_dir / f"{candidate_base}_{name}.wav").exists()
+            for name in selected_stems
+        ):
+            candidate_base = f"{base}_{counter}"
+            counter += 1
+
+        base = candidate_base
+
         for stem_name, audio_np in stem_arrays.items():
             if stem_name not in self._config.stems:
                 continue

@@ -303,15 +303,51 @@ def main() -> None:
     signal.signal(signal.SIGINT, _shutdown)
     signal.signal(signal.SIGTERM, _shutdown)
 
-    # Start StemForge FastAPI server (blocks)
-    uvicorn.run(
-        "backend.main:app",
-        host="0.0.0.0",
-        port=args.port,
-        log_level="info",
-        ssl_certfile=args.ssl_certfile,
-        ssl_keyfile=args.ssl_keyfile,
+    # Safe temporary-output cleanup.
+    from utils.output_cleanup import clear_output_workspace
+    from backend.services.job_manager import job_manager
+
+    protected_paths = (
+        [Path(args.model_dir)] if args.model_dir else []
     )
+
+    # Remove files left behind by a previous normal or abnormal exit.
+    clear_output_workspace(
+        reason="startup",
+        protected_paths=protected_paths,
+    )
+    print("[stemforge] Previous temporary workspace cleaned.")
+
+    # Start StemForge FastAPI server.
+    try:
+        uvicorn.run(
+            "backend.main:app",
+            host="0.0.0.0",
+            port=args.port,
+            log_level="info",
+            ssl_certfile=args.ssl_certfile,
+            ssl_keyfile=args.ssl_keyfile,
+        )
+    finally:
+        print("[stemforge] Waiting for background jobs...")
+
+        if job_manager.wait_for_all(timeout_seconds=300.0):
+            try:
+                clear_output_workspace(
+                    reason="shutdown",
+                    protected_paths=protected_paths,
+                )
+                print("[stemforge] Temporary workspace cleaned.")
+            except Exception as exc:
+                print(
+                    f"[stemforge] WARNING: cleanup failed: {exc}"
+                )
+        else:
+            print(
+                "[stemforge] WARNING: jobs did not finish within "
+                "5 minutes. Cleanup skipped; the next startup "
+                "will retry."
+            )
 
 
 if __name__ == "__main__":

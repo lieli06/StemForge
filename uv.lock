@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.12.*"
 resolution-markers = [
     "platform_machine != 'aarch64' and sys_platform == 'linux'",
@@ -366,20 +366,18 @@ wheels = [
 
 [[package]]
 name = "bs-roformer"
-version = "1.1.0"
+version = "0.3.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beartype" },
     { name = "einops" },
-    { name = "hyper-connections" },
     { name = "librosa" },
-    { name = "pope-pytorch" },
     { name = "rotary-embedding-torch" },
     { name = "torch" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/3c/8b/f8ea4234cca530b4bce05d890c561994fcbbf24ac045361cbb3519f278db/bs_roformer-1.1.0.tar.gz", hash = "sha256:2270d5f8b6e28307390d48a44644dde1cd3f4d44dc038b31e7b85edd2608d38e", size = 13230, upload-time = "2026-02-01T14:36:33.152Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cb/02/775355780108c24e38f6c397a9f2a6021df1c345f3b1476549577f2ad828/BS-RoFormer-0.3.2.tar.gz", hash = "sha256:6d8eeab34a7a6cc1250cb1e956dbb34eb2b7b08fb1fe60367e6066acf1a9ba21", size = 9956, upload-time = "2023-10-23T20:00:37.201Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/df/63/937bfba0de85fe1ba83d5615c100a46bf5ac7aa19604eecda5c2d2141274/bs_roformer-1.1.0-py3-none-any.whl", hash = "sha256:77d72d48c6ea4034b67bb0bec4f8d194569ee47bb350d613614793ea645728d0", size = 14533, upload-time = "2026-02-01T14:36:31.851Z" },
+    { url = "https://files.pythonhosted.org/packages/59/84/04ebe5995940f0019c4e269c0a90c030e1804e1b8102177cf8ddaccd2577/BS_RoFormer-0.3.2-py3-none-any.whl", hash = "sha256:d9ed441dd182b901c6696819f4c6b8d7b627ca8a0028e174741a76d03b2b9656", size = 11772, upload-time = "2023-10-23T20:00:35.623Z" },
 ]
 
 [[package]]
@@ -1904,20 +1902,6 @@ wheels = [
 ]
 
 [[package]]
-name = "pope-pytorch"
-version = "0.0.15"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "einops" },
-    { name = "torch" },
-    { name = "torch-einops-utils" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/47/39/307071593ea93f08e6bf8cd346109e45867ec52ec35b7b1f39b2a87c9649/pope_pytorch-0.0.15.tar.gz", hash = "sha256:77b62f7ced9ca16386d9dbe920c7f8415df8a0c19d84a8377bf345fe7c94543a", size = 214771, upload-time = "2026-01-27T16:27:34.975Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/3d/0e/3552c4133b042799cea4bf7482ab856d502e90bf084ccf56eb79c5b2452f/pope_pytorch-0.0.15-py3-none-any.whl", hash = "sha256:1223a2fca83c5c1001d8540d0afebbe46497bfd2af04efc815a9bdb88c9c261d", size = 15020, upload-time = "2026-01-27T16:27:33.587Z" },
-]
-
-[[package]]
 name = "pre-commit"
 version = "4.5.1"
 source = { registry = "https://pypi.org/simple" }
@@ -2585,7 +2569,7 @@ requires-dist = [
     { name = "adtof-pytorch", git = "https://github.com/xavriley/ADTOF-pytorch?rev=85c192e" },
     { name = "ai-edge-litert", specifier = ">=1.1.0" },
     { name = "audio-separator", directory = "vendor/python-audio-separator" },
-    { name = "bs-roformer", specifier = ">=0.3.2" },
+    { name = "bs-roformer", specifier = "==0.3.2" },
     { name = "demucs", git = "https://github.com/facebookresearch/demucs.git?rev=v4.0.1" },
     { name = "diffq", specifier = "==0.2.4" },
     { name = "diffusers", specifier = ">=0.30.0" },

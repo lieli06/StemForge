@@ -25,7 +25,7 @@ def user_dir(base: pathlib.Path, user: str) -> pathlib.Path:
 
 OUTPUT_BASE  = get_data_dir() / "output"
 STEMS_DIR    = OUTPUT_BASE / "stems"
-MIDI_DIR     = pathlib.Path.home() / "Music" / "StemForge"
+MIDI_DIR     = pathlib.Path("/mnt/c/Users/Lieli/Documents/StemForge")
 MUSICGEN_DIR = OUTPUT_BASE / "musicgen"
 MIX_DIR      = OUTPUT_BASE / "mix"
 EXPORT_DIR   = OUTPUT_BASE / "exports"
